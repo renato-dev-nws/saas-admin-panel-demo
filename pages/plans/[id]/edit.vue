@@ -10,15 +10,24 @@
     <Card v-if="!loading" class="shadow-sm">
       <template #content>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-5 max-w-2xl">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Nome</label>
-            <InputText v-model="form.name" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.name"
+            v-model:translations="translationsName"
+            field="name"
+            label="Nome"
+            :is-multilang="true"
+            system-locale="pt-BR"
+          />
 
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Descrição</label>
-            <Textarea v-model="form.description" rows="3" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.description"
+            v-model:translations="translationsDescription"
+            field="description"
+            label="Descrição"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            type="textarea"
+          />
 
           <div class="flex flex-col gap-2">
             <label class="font-medium">Preço</label>
@@ -84,6 +93,8 @@ const submitting = ref(false)
 const allFeatures = ref<any[]>([])
 const selectedFeatureIds = ref<string[]>([])
 const originalFeatureIds = ref<string[]>([])
+const translationsName = ref<Record<string, string>>({})
+const translationsDescription = ref<Record<string, string>>({})
 
 const form = reactive({
   name: '',
@@ -104,6 +115,10 @@ const handleSubmit = async () => {
       max_users: form.max_users,
       is_multilang: form.is_multilang,
       is_active: form.is_active,
+      translations: {
+        name: { 'pt-BR': form.name, ...translationsName.value },
+        description: { 'pt-BR': form.description, ...translationsDescription.value },
+      },
     })
 
     // Sync features
@@ -144,6 +159,12 @@ onMounted(async () => {
       form.is_active = p.is_active
       selectedFeatureIds.value = p.features.map(f => f.id)
       originalFeatureIds.value = [...selectedFeatureIds.value]
+      // Load existing translations (exclude pt-BR — that's the main model value)
+      const t = p.translations || {}
+      const { 'pt-BR': _n, ...nameRest } = t.name || {}
+      const { 'pt-BR': _d, ...descRest } = t.description || {}
+      translationsName.value = nameRest
+      translationsDescription.value = descRest
     }
   } catch (error) {
     handleError(error)

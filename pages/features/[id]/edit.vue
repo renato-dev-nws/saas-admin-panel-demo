@@ -10,10 +10,14 @@
     <Card v-if="!loading" class="shadow-sm">
       <template #content>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-5 max-w-2xl">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Título</label>
-            <InputText v-model="form.title" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.title"
+            v-model:translations="translationsTitle"
+            field="title"
+            label="Título"
+            :is-multilang="true"
+            system-locale="pt-BR"
+          />
 
           <div class="flex flex-col gap-2">
             <label class="font-medium">Slug</label>
@@ -25,10 +29,15 @@
             <InputText :modelValue="featureCode" disabled class="w-full opacity-60" />
           </div>
 
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Descrição</label>
-            <Textarea v-model="form.description" rows="3" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.description"
+            v-model:translations="translationsDescription"
+            field="description"
+            label="Descrição"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            type="textarea"
+          />
 
           <div class="flex items-center gap-3">
             <Checkbox v-model="form.is_active" :binary="true" inputId="is_active" />
@@ -62,6 +71,8 @@ const loading = ref(true)
 const submitting = ref(false)
 const featureSlug = ref('')
 const featureCode = ref('')
+const translationsTitle = ref<Record<string, string>>({})
+const translationsDescription = ref<Record<string, string>>({})
 
 const form = reactive({
   title: '',
@@ -76,6 +87,10 @@ const handleSubmit = async () => {
       title: form.title,
       description: form.description || undefined,
       is_active: form.is_active,
+      translations: {
+        title: { 'pt-BR': form.title, ...translationsTitle.value },
+        description: { 'pt-BR': form.description, ...translationsDescription.value },
+      },
     })
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Feature atualizada', life: 3000 })
     navigateTo('/features')
@@ -95,6 +110,11 @@ onMounted(async () => {
       form.is_active = store.currentFeature.is_active
       featureSlug.value = store.currentFeature.slug
       featureCode.value = store.currentFeature.code
+      const t = store.currentFeature.translations || {}
+      const { 'pt-BR': _t, ...titleRest } = t.title || {}
+      const { 'pt-BR': _d, ...descRest } = t.description || {}
+      translationsTitle.value = titleRest
+      translationsDescription.value = descRest
     }
   } catch (error) {
     handleError(error)

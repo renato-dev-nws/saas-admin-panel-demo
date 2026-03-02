@@ -10,6 +10,7 @@ export interface Promotion {
   is_active: boolean
   created_at: string
   updated_at: string
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface PromotionRaw {
@@ -24,6 +25,7 @@ export interface PromotionRaw {
   IsActive: boolean
   CreatedAt: string
   UpdatedAt: string
+  Translations?: Record<string, Record<string, string>>
 }
 
 export interface CreatePromotionRequest {
@@ -34,6 +36,7 @@ export interface CreatePromotionRequest {
   duration_months: number
   valid_from?: string
   valid_until?: string
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface UpdatePromotionRequest {
@@ -45,6 +48,7 @@ export interface UpdatePromotionRequest {
   valid_from?: string
   valid_until?: string
   is_active?: boolean
+  translations?: Record<string, Record<string, string>>
 }
 
 export function mapPromotionRaw(raw: PromotionRaw): Promotion {
@@ -60,5 +64,6 @@ export function mapPromotionRaw(raw: PromotionRaw): Promotion {
     is_active: raw.IsActive,
     created_at: raw.CreatedAt,
     updated_at: raw.UpdatedAt,
+    translations: raw.Translations,
   }
 }

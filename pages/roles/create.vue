@@ -8,20 +8,31 @@
     <Card class="shadow-sm">
       <template #content>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-5 max-w-2xl">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Título *</label>
-            <InputText v-model="form.title" placeholder="Título da role" class="w-full" @input="generateSlug" />
-          </div>
+          <TranslatableField
+            v-model="form.title"
+            v-model:translations="translationsTitle"
+            field="title"
+            label="Título"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            placeholder="Título da role"
+            :required="true"
+          />
 
           <div class="flex flex-col gap-2">
             <label class="font-medium">Slug *</label>
             <InputText v-model="form.slug" placeholder="slug_da_role" class="w-full" />
           </div>
 
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Descrição</label>
-            <Textarea v-model="form.description" rows="3" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.description"
+            v-model:translations="translationsDescription"
+            field="description"
+            label="Descrição"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            type="textarea"
+          />
 
           <div class="flex gap-3 pt-4">
             <Button type="submit" label="Criar Role" icon="pi pi-check" :loading="submitting" />
@@ -34,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, watch } from 'vue'
 import { useRoleStore } from '~/stores/useRoleStore'
 import { useApiError } from '~/composables/useApiError'
 import { useToast } from 'primevue/usetoast'
@@ -45,11 +56,18 @@ const store = useRoleStore()
 const { handleError } = useApiError()
 const toast = useToast()
 const submitting = ref(false)
+const translationsTitle = ref<Record<string, string>>({})
+const translationsDescription = ref<Record<string, string>>({})
 
 const form = reactive({
   title: '',
   slug: '',
   description: '',
+})
+
+// Auto-generate slug from title while slug hasn't been manually edited
+watch(() => form.title, (val) => {
+  form.slug = val.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')
 })
 
 const generateSlug = () => {
@@ -67,6 +85,10 @@ const handleSubmit = async () => {
       title: form.title,
       slug: form.slug,
       description: form.description || undefined,
+      translations: {
+        title: { 'pt-BR': form.title, ...translationsTitle.value },
+        description: { 'pt-BR': form.description, ...translationsDescription.value },
+      },
     })
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Role criada', life: 3000 })
     navigateTo('/roles')

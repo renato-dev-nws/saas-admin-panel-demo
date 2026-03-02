@@ -28,6 +28,7 @@ export interface AdminRole {
   description?: string | null
   created_at?: string
   updated_at?: string
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface AdminPermission {
@@ -68,11 +69,13 @@ export interface CreateRoleRequest {
   title: string
   slug: string
   description?: string
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface UpdateRoleRequest {
   title?: string
   description?: string
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface AssignRoleRequest {

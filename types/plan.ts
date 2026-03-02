@@ -10,6 +10,7 @@ export interface Plan {
   created_at: string
   updated_at: string
   features: PlanFeature[]
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface PlanRaw {
@@ -24,6 +25,7 @@ export interface PlanRaw {
   CreatedAt: string
   UpdatedAt: string
   Features: PlanFeatureRaw[] | null
+  Translations?: Record<string, Record<string, string>>
 }
 
 export interface PlanFeature {
@@ -48,6 +50,7 @@ export interface CreatePlanRequest {
   max_users?: number
   is_multilang?: boolean
   feature_ids?: string[]
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface UpdatePlanRequest {
@@ -57,6 +60,7 @@ export interface UpdatePlanRequest {
   max_users?: number
   is_multilang?: boolean
   is_active?: boolean
+  translations?: Record<string, Record<string, string>>
 }
 
 export function mapPlanRaw(raw: PlanRaw): Plan {
@@ -71,6 +75,7 @@ export function mapPlanRaw(raw: PlanRaw): Plan {
     is_active: raw.IsActive,
     created_at: raw.CreatedAt,
     updated_at: raw.UpdatedAt,
+    translations: raw.Translations,
     features: (raw.Features || []).map(f => ({
       id: f.ID,
       title: f.Title,

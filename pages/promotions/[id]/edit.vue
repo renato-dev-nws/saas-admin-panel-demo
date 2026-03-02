@@ -10,15 +10,24 @@
     <Card v-if="!loading" class="shadow-sm">
       <template #content>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-5 max-w-2xl">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Nome</label>
-            <InputText v-model="form.name" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.name"
+            v-model:translations="translationsName"
+            field="name"
+            label="Nome"
+            :is-multilang="true"
+            system-locale="pt-BR"
+          />
 
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Descrição</label>
-            <Textarea v-model="form.description" rows="3" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.description"
+            v-model:translations="translationsDescription"
+            field="description"
+            label="Descrição"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            type="textarea"
+          />
 
           <div class="flex flex-col gap-2">
             <label class="font-medium">Tipo de Desconto</label>
@@ -75,6 +84,8 @@ const toast = useToast()
 
 const loading = ref(true)
 const submitting = ref(false)
+const translationsName = ref<Record<string, string>>({})
+const translationsDescription = ref<Record<string, string>>({})
 
 const discountTypes = [
   { label: 'Percentual', value: 'percent' },
@@ -104,6 +115,10 @@ const handleSubmit = async () => {
       valid_from: form.valid_from ? form.valid_from.toISOString() : undefined,
       valid_until: form.valid_until ? form.valid_until.toISOString() : undefined,
       is_active: form.is_active,
+      translations: {
+        name: { 'pt-BR': form.name, ...translationsName.value },
+        description: { 'pt-BR': form.description, ...translationsDescription.value },
+      },
     })
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Promoção atualizada', life: 3000 })
     navigateTo('/promotions')
@@ -127,6 +142,11 @@ onMounted(async () => {
       form.valid_from = p.valid_from ? new Date(p.valid_from) : null
       form.valid_until = p.valid_until ? new Date(p.valid_until) : null
       form.is_active = p.is_active
+      const t = p.translations || {}
+      const { 'pt-BR': _n, ...nameRest } = t.name || {}
+      const { 'pt-BR': _d, ...descRest } = t.description || {}
+      translationsName.value = nameRest
+      translationsDescription.value = descRest
     }
   } catch (error) {
     handleError(error)

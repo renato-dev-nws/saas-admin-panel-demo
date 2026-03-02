@@ -28,9 +28,9 @@ export const useAuthStore = defineStore('auth', {
     async login(email: string, password: string) {
       const res = await adminApi.login({ email, password })
       this.token = res.token
-      this.admin = res.admin
-      this.permissions = res.admin.permissions || []
       localStorage.setItem('admin_token', res.token)
+      // Always fetch full admin data (with permissions) after login
+      await this.fetchMe()
     },
 
     async logout() {

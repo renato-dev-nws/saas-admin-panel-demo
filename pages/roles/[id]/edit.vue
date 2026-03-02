@@ -10,20 +10,29 @@
     <Card v-if="!loading" class="shadow-sm">
       <template #content>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-5 max-w-2xl">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Título</label>
-            <InputText v-model="form.title" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.title"
+            v-model:translations="translationsTitle"
+            field="title"
+            label="Título"
+            :is-multilang="true"
+            system-locale="pt-BR"
+          />
 
           <div class="flex flex-col gap-2">
             <label class="font-medium">Slug</label>
             <InputText :modelValue="roleSlug" disabled class="w-full opacity-60" />
           </div>
 
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Descrição</label>
-            <Textarea v-model="form.description" rows="3" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.description"
+            v-model:translations="translationsDescription"
+            field="description"
+            label="Descrição"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            type="textarea"
+          />
 
           <div class="flex gap-3 pt-4">
             <Button type="submit" label="Salvar" icon="pi pi-check" :loading="submitting" />
@@ -51,6 +60,8 @@ const toast = useToast()
 const loading = ref(true)
 const submitting = ref(false)
 const roleSlug = ref('')
+const translationsTitle = ref<Record<string, string>>({})
+const translationsDescription = ref<Record<string, string>>({})
 
 const form = reactive({
   title: '',
@@ -63,6 +74,10 @@ const handleSubmit = async () => {
     await store.updateRole(Number(route.params.id), {
       title: form.title,
       description: form.description || undefined,
+      translations: {
+        title: { 'pt-BR': form.title, ...translationsTitle.value },
+        description: { 'pt-BR': form.description, ...translationsDescription.value },
+      },
     })
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Role atualizada', life: 3000 })
     navigateTo('/roles')
@@ -80,6 +95,11 @@ onMounted(async () => {
       form.title = store.currentRole.title
       form.description = store.currentRole.description || ''
       roleSlug.value = store.currentRole.slug
+      const t = store.currentRole.translations || {}
+      const { 'pt-BR': _t, ...titleRest } = t.title || {}
+      const { 'pt-BR': _d, ...descRest } = t.description || {}
+      translationsTitle.value = titleRest
+      translationsDescription.value = descRest
     }
   } catch (error) {
     handleError(error)

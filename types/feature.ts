@@ -7,6 +7,7 @@ export interface Feature {
   is_active: boolean
   created_at: string
   updated_at: string
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface FeatureRaw {
@@ -18,6 +19,7 @@ export interface FeatureRaw {
   IsActive: boolean
   CreatedAt: string
   UpdatedAt: string
+  Translations?: Record<string, Record<string, string>>
 }
 
 export interface CreateFeatureRequest {
@@ -26,12 +28,14 @@ export interface CreateFeatureRequest {
   code: string
   description?: string
   is_active: boolean
+  translations?: Record<string, Record<string, string>>
 }
 
 export interface UpdateFeatureRequest {
   title?: string
   description?: string
   is_active?: boolean
+  translations?: Record<string, Record<string, string>>
 }
 
 export function mapFeatureRaw(raw: FeatureRaw): Feature {
@@ -44,5 +48,6 @@ export function mapFeatureRaw(raw: FeatureRaw): Feature {
     is_active: raw.IsActive,
     created_at: raw.CreatedAt,
     updated_at: raw.UpdatedAt,
+    translations: raw.Translations,
   }
 }

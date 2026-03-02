@@ -8,15 +8,26 @@
     <Card class="shadow-sm">
       <template #content>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-5 max-w-2xl">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Nome *</label>
-            <InputText v-model="form.name" placeholder="Nome da promoção" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.name"
+            v-model:translations="translationsName"
+            field="name"
+            label="Nome"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            placeholder="Nome da promoção"
+            :required="true"
+          />
 
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Descrição</label>
-            <Textarea v-model="form.description" rows="3" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.description"
+            v-model:translations="translationsDescription"
+            field="description"
+            label="Descrição"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            type="textarea"
+          />
 
           <div class="flex flex-col gap-2">
             <label class="font-medium">Tipo de Desconto *</label>
@@ -65,6 +76,8 @@ const store = usePromotionStore()
 const { handleError } = useApiError()
 const toast = useToast()
 const submitting = ref(false)
+const translationsName = ref<Record<string, string>>({})
+const translationsDescription = ref<Record<string, string>>({})
 
 const discountTypes = [
   { label: 'Percentual', value: 'percent' },
@@ -96,6 +109,10 @@ const handleSubmit = async () => {
       duration_months: form.duration_months,
       valid_from: form.valid_from ? form.valid_from.toISOString() : undefined,
       valid_until: form.valid_until ? form.valid_until.toISOString() : undefined,
+      translations: {
+        name: { 'pt-BR': form.name, ...translationsName.value },
+        description: { 'pt-BR': form.description, ...translationsDescription.value },
+      },
     })
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Promoção criada', life: 3000 })
     navigateTo('/promotions')

@@ -8,15 +8,27 @@
     <Card class="shadow-sm">
       <template #content>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-5 max-w-2xl">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Nome *</label>
-            <InputText v-model="form.name" placeholder="Nome do plano" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.name"
+            v-model:translations="translationsName"
+            field="name"
+            label="Nome"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            placeholder="Nome do plano"
+            :required="true"
+          />
 
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">Descrição</label>
-            <Textarea v-model="form.description" rows="3" placeholder="Descrição do plano" class="w-full" />
-          </div>
+          <TranslatableField
+            v-model="form.description"
+            v-model:translations="translationsDescription"
+            field="description"
+            label="Descrição"
+            :is-multilang="true"
+            system-locale="pt-BR"
+            type="textarea"
+            placeholder="Descrição do plano"
+          />
 
           <div class="flex flex-col gap-2">
             <label class="font-medium">Tipo *</label>
@@ -79,6 +91,8 @@ const toast = useToast()
 const submitting = ref(false)
 const loadingFeatures = ref(false)
 const features = ref<any[]>([])
+const translationsName = ref<Record<string, string>>({})
+const translationsDescription = ref<Record<string, string>>({})
 
 const typeOptions = [
   { label: 'Individual', value: 'individual' },
@@ -110,6 +124,10 @@ const handleSubmit = async () => {
       max_users: form.max_users,
       is_multilang: form.is_multilang,
       feature_ids: form.feature_ids.length > 0 ? form.feature_ids : undefined,
+      translations: {
+        name: { 'pt-BR': form.name, ...translationsName.value },
+        description: { 'pt-BR': form.description, ...translationsDescription.value },
+      },
     })
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Plano criado', life: 3000 })
     navigateTo('/plans')
